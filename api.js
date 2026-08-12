@@ -1,4 +1,3 @@
-
 /**
  * api.js
  * Lógica "backend" da aplicação — em JavaScript puro, sem bibliotecas.
@@ -39,34 +38,142 @@ const homeBtn = document.getElementById('homeBtn');
  * Referência dos códigos: https://open-meteo.com/en/docs
  */
 const WEATHER_CODES = {
-  0: { description: 'Céu limpo', iconDay: 'wi-day-sunny', iconNight: 'wi-night-clear' },
-  1: { description: 'Predominantemente limpo', iconDay: 'wi-day-sunny-overcast', iconNight: 'wi-night-alt-partly-cloudy' },
-  2: { description: 'Parcialmente nublado', iconDay: 'wi-day-cloudy', iconNight: 'wi-night-alt-cloudy' },
+  0: {
+    description: 'Céu limpo',
+    iconDay: 'wi-day-sunny',
+    iconNight: 'wi-night-clear',
+  },
+  1: {
+    description: 'Predominantemente limpo',
+    iconDay: 'wi-day-sunny-overcast',
+    iconNight: 'wi-night-alt-partly-cloudy',
+  },
+  2: {
+    description: 'Parcialmente nublado',
+    iconDay: 'wi-day-cloudy',
+    iconNight: 'wi-night-alt-cloudy',
+  },
   3: { description: 'Nublado', iconDay: 'wi-cloudy', iconNight: 'wi-cloudy' },
-  45: { description: 'Neblina', iconDay: 'wi-day-fog', iconNight: 'wi-night-fog' },
-  48: { description: 'Neblina com geada', iconDay: 'wi-day-fog', iconNight: 'wi-night-fog' },
-  51: { description: 'Garoa leve', iconDay: 'wi-day-sprinkle', iconNight: 'wi-night-alt-sprinkle' },
-  53: { description: 'Garoa moderada', iconDay: 'wi-day-sprinkle', iconNight: 'wi-night-alt-sprinkle' },
-  55: { description: 'Garoa densa', iconDay: 'wi-day-sprinkle', iconNight: 'wi-night-alt-sprinkle' },
-  56: { description: 'Garoa congelante leve', iconDay: 'wi-day-sleet', iconNight: 'wi-night-alt-sleet' },
-  57: { description: 'Garoa congelante densa', iconDay: 'wi-day-sleet', iconNight: 'wi-night-alt-sleet' },
-  61: { description: 'Chuva leve', iconDay: 'wi-day-rain', iconNight: 'wi-night-alt-rain' },
-  63: { description: 'Chuva moderada', iconDay: 'wi-day-rain', iconNight: 'wi-night-alt-rain' },
-  65: { description: 'Chuva forte', iconDay: 'wi-day-rain-wind', iconNight: 'wi-night-alt-rain-wind' },
-  66: { description: 'Chuva congelante leve', iconDay: 'wi-day-rain-mix', iconNight: 'wi-night-alt-rain-mix' },
-  67: { description: 'Chuva congelante forte', iconDay: 'wi-day-rain-mix', iconNight: 'wi-night-alt-rain-mix' },
-  71: { description: 'Neve leve', iconDay: 'wi-day-snow', iconNight: 'wi-night-alt-snow' },
-  73: { description: 'Neve moderada', iconDay: 'wi-day-snow', iconNight: 'wi-night-alt-snow' },
-  75: { description: 'Neve forte', iconDay: 'wi-day-snow-wind', iconNight: 'wi-night-alt-snow-wind' },
-  77: { description: 'Grãos de neve', iconDay: 'wi-day-snow', iconNight: 'wi-night-alt-snow' },
-  80: { description: 'Pancadas de chuva leves', iconDay: 'wi-day-showers', iconNight: 'wi-night-alt-showers' },
-  81: { description: 'Pancadas de chuva moderadas', iconDay: 'wi-day-showers', iconNight: 'wi-night-alt-showers' },
-  82: { description: 'Pancadas de chuva fortes', iconDay: 'wi-day-storm-showers', iconNight: 'wi-night-alt-storm-showers' },
-  85: { description: 'Pancadas de neve leves', iconDay: 'wi-day-snow', iconNight: 'wi-night-alt-snow' },
-  86: { description: 'Pancadas de neve fortes', iconDay: 'wi-day-snow-wind', iconNight: 'wi-night-alt-snow-wind' },
-  95: { description: 'Trovoada', iconDay: 'wi-day-thunderstorm', iconNight: 'wi-night-alt-thunderstorm' },
-  96: { description: 'Trovoada com granizo leve', iconDay: 'wi-day-storm-showers', iconNight: 'wi-night-alt-storm-showers' },
-  99: { description: 'Trovoada com granizo forte', iconDay: 'wi-day-hail', iconNight: 'wi-night-alt-hail' },
+  45: {
+    description: 'Neblina',
+    iconDay: 'wi-day-fog',
+    iconNight: 'wi-night-fog',
+  },
+  48: {
+    description: 'Neblina com geada',
+    iconDay: 'wi-day-fog',
+    iconNight: 'wi-night-fog',
+  },
+  51: {
+    description: 'Garoa leve',
+    iconDay: 'wi-day-sprinkle',
+    iconNight: 'wi-night-alt-sprinkle',
+  },
+  53: {
+    description: 'Garoa moderada',
+    iconDay: 'wi-day-sprinkle',
+    iconNight: 'wi-night-alt-sprinkle',
+  },
+  55: {
+    description: 'Garoa densa',
+    iconDay: 'wi-day-sprinkle',
+    iconNight: 'wi-night-alt-sprinkle',
+  },
+  56: {
+    description: 'Garoa congelante leve',
+    iconDay: 'wi-day-sleet',
+    iconNight: 'wi-night-alt-sleet',
+  },
+  57: {
+    description: 'Garoa congelante densa',
+    iconDay: 'wi-day-sleet',
+    iconNight: 'wi-night-alt-sleet',
+  },
+  61: {
+    description: 'Chuva leve',
+    iconDay: 'wi-day-rain',
+    iconNight: 'wi-night-alt-rain',
+  },
+  63: {
+    description: 'Chuva moderada',
+    iconDay: 'wi-day-rain',
+    iconNight: 'wi-night-alt-rain',
+  },
+  65: {
+    description: 'Chuva forte',
+    iconDay: 'wi-day-rain-wind',
+    iconNight: 'wi-night-alt-rain-wind',
+  },
+  66: {
+    description: 'Chuva congelante leve',
+    iconDay: 'wi-day-rain-mix',
+    iconNight: 'wi-night-alt-rain-mix',
+  },
+  67: {
+    description: 'Chuva congelante forte',
+    iconDay: 'wi-day-rain-mix',
+    iconNight: 'wi-night-alt-rain-mix',
+  },
+  71: {
+    description: 'Neve leve',
+    iconDay: 'wi-day-snow',
+    iconNight: 'wi-night-alt-snow',
+  },
+  73: {
+    description: 'Neve moderada',
+    iconDay: 'wi-day-snow',
+    iconNight: 'wi-night-alt-snow',
+  },
+  75: {
+    description: 'Neve forte',
+    iconDay: 'wi-day-snow-wind',
+    iconNight: 'wi-night-alt-snow-wind',
+  },
+  77: {
+    description: 'Grãos de neve',
+    iconDay: 'wi-day-snow',
+    iconNight: 'wi-night-alt-snow',
+  },
+  80: {
+    description: 'Pancadas de chuva leves',
+    iconDay: 'wi-day-showers',
+    iconNight: 'wi-night-alt-showers',
+  },
+  81: {
+    description: 'Pancadas de chuva moderadas',
+    iconDay: 'wi-day-showers',
+    iconNight: 'wi-night-alt-showers',
+  },
+  82: {
+    description: 'Pancadas de chuva fortes',
+    iconDay: 'wi-day-storm-showers',
+    iconNight: 'wi-night-alt-storm-showers',
+  },
+  85: {
+    description: 'Pancadas de neve leves',
+    iconDay: 'wi-day-snow',
+    iconNight: 'wi-night-alt-snow',
+  },
+  86: {
+    description: 'Pancadas de neve fortes',
+    iconDay: 'wi-day-snow-wind',
+    iconNight: 'wi-night-alt-snow-wind',
+  },
+  95: {
+    description: 'Trovoada',
+    iconDay: 'wi-day-thunderstorm',
+    iconNight: 'wi-night-alt-thunderstorm',
+  },
+  96: {
+    description: 'Trovoada com granizo leve',
+    iconDay: 'wi-day-storm-showers',
+    iconNight: 'wi-night-alt-storm-showers',
+  },
+  99: {
+    description: 'Trovoada com granizo forte',
+    iconDay: 'wi-day-hail',
+    iconNight: 'wi-night-alt-hail',
+  },
 };
 
 const DESCRICAO_PADRAO = 'Condição desconhecida';
@@ -95,11 +202,15 @@ async function buscarCoordenadas(city) {
   try {
     response = await fetch(url, { method: 'GET' });
   } catch (erroDeRede) {
-    throw new WeatherAppError('Erro de rede. Verifique sua conexão com a internet e tente novamente.');
+    throw new WeatherAppError(
+      'Erro de rede. Verifique sua conexão com a internet e tente novamente.',
+    );
   }
 
   if (!response.ok) {
-    throw new WeatherAppError('Falha ao consultar o serviço de geocodificação. Tente novamente mais tarde.');
+    throw new WeatherAppError(
+      'Falha ao consultar o serviço de geocodificação. Tente novamente mais tarde.',
+    );
   }
 
   const data = await response.json();
@@ -124,17 +235,23 @@ async function buscarClimaAtual(latitude, longitude) {
   try {
     response = await fetch(url, { method: 'GET' });
   } catch (erroDeRede) {
-    throw new WeatherAppError('Erro de rede. Verifique sua conexão com a internet e tente novamente.');
+    throw new WeatherAppError(
+      'Erro de rede. Verifique sua conexão com a internet e tente novamente.',
+    );
   }
 
   if (!response.ok) {
-    throw new WeatherAppError('Falha ao consultar o serviço de previsão do tempo. Tente novamente mais tarde.');
+    throw new WeatherAppError(
+      'Falha ao consultar o serviço de previsão do tempo. Tente novamente mais tarde.',
+    );
   }
 
   const data = await response.json();
 
   if (!data.current_weather) {
-    throw new WeatherAppError('Dados climáticos indisponíveis para esta localização.');
+    throw new WeatherAppError(
+      'Dados climáticos indisponíveis para esta localização.',
+    );
   }
 
   return data.current_weather;
@@ -198,7 +315,10 @@ function mostrarTelaBusca() {
 
 /** Exibe a tela de resultado com os dados do clima. */
 function mostrarTelaResultado(nomeLocal, current) {
-  const { description, icon } = obterInfoClima(current.weathercode, current.is_day === 1);
+  const { description, icon } = obterInfoClima(
+    current.weathercode,
+    current.is_day === 1,
+  );
 
   tempValue.textContent = `${Math.round(current.temperature)}°`;
   weatherIcon.className = `wi weather-icon ${icon}`;
@@ -258,7 +378,11 @@ async function handleSubmit(event) {
   event.preventDefault();
 
   const city = cityInput.value.trim();
-  if (!city) return;
+
+  if (!city) {
+    mostrarErro('Digite o nome de uma cidade.');
+    return;
+  }
 
   esconderErro();
 
@@ -282,9 +406,10 @@ async function handleSubmit(event) {
     mostrarTelaResultado(formatarNomeLocal(local), clima);
   } catch (erro) {
     console.error(erro);
-    const mensagem = erro instanceof WeatherAppError
-      ? erro.message
-      : 'Ocorreu um erro inesperado. Tente novamente.';
+    const mensagem =
+      erro instanceof WeatherAppError
+        ? erro.message
+        : 'Ocorreu um erro inesperado. Tente novamente.';
     mostrarErro(mensagem);
   } finally {
     definirCarregando(false);
@@ -301,5 +426,19 @@ function handleVoltar() {
 }
 
 // Event listeners
-weatherForm.addEventListener('submit', handleSubmit);
-homeBtn.addEventListener('click', handleVoltar);
+if (weatherForm && homeBtn) {
+  weatherForm.addEventListener('submit', handleSubmit);
+  homeBtn.addEventListener('click', handleVoltar);
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    buscarCoordenadas,
+    buscarClimaAtual,
+    nomeDeCidadeValido,
+    handleSubmit,
+    WeatherAppError,
+    obterInfoClima,
+    formatarNomeLocal,
+  };
+}
