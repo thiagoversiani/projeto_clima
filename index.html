@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Previsão do Tempo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="app">
+    <div class="card">
+
+      <!-- Tela de busca: campo de cidade + botão + mensagem de erro -->
+      <section id="searchView" class="view">
+        <h1 class="title">Previsão do Tempo</h1>
+
+        <form id="weatherForm" class="search-form" autocomplete="off">
+          <input
+            type="text"
+            id="cityInput"
+            name="city"
+            placeholder="Digite o nome da cidade"
+            aria-label="Nome da cidade"
+            required
+          >
+          <button type="submit" id="searchBtn">Buscar</button>
+        </form>
+
+        <p id="errorMessage" class="error-message hidden" role="alert"></p>
+      </section>
+
+      <!-- Tela de resultado: temperatura + cidade + botão de voltar -->
+      <section id="resultView" class="view hidden">
+        <div class="temp-box">
+          <span id="tempValue">--°</span>
+        </div>
+
+        <p id="cityName" class="city-name"></p>
+
+        <button id="homeBtn" class="home-btn" type="button" aria-label="Voltar para a busca">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11.5 12 4l9 7.5"></path>
+            <path d="M5.5 10v9a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-9"></path>
+          </svg>
+        </button>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="api.js"></script>
+</body>
+</html>
