@@ -18,6 +18,12 @@ body {
   justify-content: center;
   padding: 24px;
   background: linear-gradient(160deg, #8ec9ea 0%, #bfe0f4 45%, #e7f4fb 100%);
+  transition: background 0.4s ease;
+}
+
+/* Tema noturno: aplicado ao <body> conforme is_day retornado pela API */
+body.theme-night .app {
+  background: linear-gradient(160deg, #0d1220 0%, #141b2e 55%, #1b2540 100%);
 }
 
 .card {
@@ -120,8 +126,17 @@ body {
   width: 100%;
   background: linear-gradient(135deg, #c7d5e2 0%, #dde5ec 100%);
   border-radius: 16px;
-  padding: 40px 20px;
-  text-align: center;
+  padding: 36px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.weather-icon {
+  font-size: 56px;
+  color: #4a7fd4;
+  line-height: 1;
 }
 
 #tempValue {
@@ -136,6 +151,22 @@ body {
   color: #2c5aa0;
   font-size: 22px;
   font-weight: 700;
+  text-align: center;
+}
+
+.weather-description {
+  margin-top: 6px;
+  color: #33475b;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.date-time {
+  margin-top: 8px;
+  color: #8792a2;
+  font-size: 14px;
+  font-weight: 500;
   text-align: center;
 }
 
@@ -184,5 +215,17 @@ body {
 
   #tempValue {
     font-size: 46px;
+  }
+
+  .weather-icon {
+    font-size: 46px;
+  }
+
+  .weather-description {
+    font-size: 15px;
+  }
+
+  .date-time {
+    font-size: 13px;
   }
 }

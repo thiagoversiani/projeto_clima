@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.12/css/weather-icons.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -36,10 +37,13 @@
       <!-- Tela de resultado: temperatura + cidade + botão de voltar -->
       <section id="resultView" class="view hidden">
         <div class="temp-box">
+          <i id="weatherIcon" class="wi weather-icon" aria-hidden="true"></i>
           <span id="tempValue">--°</span>
         </div>
 
         <p id="cityName" class="city-name"></p>
+        <p id="weatherDescription" class="weather-description"></p>
+        <p id="dateTime" class="date-time"></p>
 
         <button id="homeBtn" class="home-btn" type="button" aria-label="Voltar para a busca">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

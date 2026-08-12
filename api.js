@@ -1,3 +1,4 @@
+
 /**
  * api.js
  * Lógica "backend" da aplicação — em JavaScript puro, sem bibliotecas.
@@ -8,7 +9,8 @@
  *    usando a API de geocodificação do Open-Meteo.
  * 3. Com as coordenadas, consultamos a API de previsão do tempo do
  *    Open-Meteo (current_weather=true) via fetch (GET).
- * 4. Os dados são tratados e exibidos na tela de resultado.
+ * 4. Os dados são tratados (temperatura, descrição, ícone, data/hora,
+ *    dia ou noite) e exibidos na tela de resultado.
  */
 
 // URLs base das APIs (gratuitas, sem necessidade de autenticação)
@@ -25,8 +27,61 @@ const searchView = document.getElementById('searchView');
 const resultView = document.getElementById('resultView');
 
 const tempValue = document.getElementById('tempValue');
+const weatherIcon = document.getElementById('weatherIcon');
 const cityName = document.getElementById('cityName');
+const weatherDescription = document.getElementById('weatherDescription');
+const dateTimeEl = document.getElementById('dateTime');
 const homeBtn = document.getElementById('homeBtn');
+
+/**
+ * Mapa dos "weather codes" (WMO) retornados pelo Open-Meteo para
+ * descrição em português e ícone da biblioteca Weather Icons.
+ * Referência dos códigos: https://open-meteo.com/en/docs
+ */
+const WEATHER_CODES = {
+  0: { description: 'Céu limpo', iconDay: 'wi-day-sunny', iconNight: 'wi-night-clear' },
+  1: { description: 'Predominantemente limpo', iconDay: 'wi-day-sunny-overcast', iconNight: 'wi-night-alt-partly-cloudy' },
+  2: { description: 'Parcialmente nublado', iconDay: 'wi-day-cloudy', iconNight: 'wi-night-alt-cloudy' },
+  3: { description: 'Nublado', iconDay: 'wi-cloudy', iconNight: 'wi-cloudy' },
+  45: { description: 'Neblina', iconDay: 'wi-day-fog', iconNight: 'wi-night-fog' },
+  48: { description: 'Neblina com geada', iconDay: 'wi-day-fog', iconNight: 'wi-night-fog' },
+  51: { description: 'Garoa leve', iconDay: 'wi-day-sprinkle', iconNight: 'wi-night-alt-sprinkle' },
+  53: { description: 'Garoa moderada', iconDay: 'wi-day-sprinkle', iconNight: 'wi-night-alt-sprinkle' },
+  55: { description: 'Garoa densa', iconDay: 'wi-day-sprinkle', iconNight: 'wi-night-alt-sprinkle' },
+  56: { description: 'Garoa congelante leve', iconDay: 'wi-day-sleet', iconNight: 'wi-night-alt-sleet' },
+  57: { description: 'Garoa congelante densa', iconDay: 'wi-day-sleet', iconNight: 'wi-night-alt-sleet' },
+  61: { description: 'Chuva leve', iconDay: 'wi-day-rain', iconNight: 'wi-night-alt-rain' },
+  63: { description: 'Chuva moderada', iconDay: 'wi-day-rain', iconNight: 'wi-night-alt-rain' },
+  65: { description: 'Chuva forte', iconDay: 'wi-day-rain-wind', iconNight: 'wi-night-alt-rain-wind' },
+  66: { description: 'Chuva congelante leve', iconDay: 'wi-day-rain-mix', iconNight: 'wi-night-alt-rain-mix' },
+  67: { description: 'Chuva congelante forte', iconDay: 'wi-day-rain-mix', iconNight: 'wi-night-alt-rain-mix' },
+  71: { description: 'Neve leve', iconDay: 'wi-day-snow', iconNight: 'wi-night-alt-snow' },
+  73: { description: 'Neve moderada', iconDay: 'wi-day-snow', iconNight: 'wi-night-alt-snow' },
+  75: { description: 'Neve forte', iconDay: 'wi-day-snow-wind', iconNight: 'wi-night-alt-snow-wind' },
+  77: { description: 'Grãos de neve', iconDay: 'wi-day-snow', iconNight: 'wi-night-alt-snow' },
+  80: { description: 'Pancadas de chuva leves', iconDay: 'wi-day-showers', iconNight: 'wi-night-alt-showers' },
+  81: { description: 'Pancadas de chuva moderadas', iconDay: 'wi-day-showers', iconNight: 'wi-night-alt-showers' },
+  82: { description: 'Pancadas de chuva fortes', iconDay: 'wi-day-storm-showers', iconNight: 'wi-night-alt-storm-showers' },
+  85: { description: 'Pancadas de neve leves', iconDay: 'wi-day-snow', iconNight: 'wi-night-alt-snow' },
+  86: { description: 'Pancadas de neve fortes', iconDay: 'wi-day-snow-wind', iconNight: 'wi-night-alt-snow-wind' },
+  95: { description: 'Trovoada', iconDay: 'wi-day-thunderstorm', iconNight: 'wi-night-alt-thunderstorm' },
+  96: { description: 'Trovoada com granizo leve', iconDay: 'wi-day-storm-showers', iconNight: 'wi-night-alt-storm-showers' },
+  99: { description: 'Trovoada com granizo forte', iconDay: 'wi-day-hail', iconNight: 'wi-night-alt-hail' },
+};
+
+const DESCRICAO_PADRAO = 'Condição desconhecida';
+const ICONE_PADRAO = 'wi-na';
+
+/**
+ * Erro customizado para diferenciar os tipos de falha tratados
+ * (cidade inválida, falha da API, erro de rede).
+ */
+class WeatherAppError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'WeatherAppError';
+  }
+}
 
 /**
  * Busca as coordenadas geográficas de uma cidade pelo nome.
@@ -36,10 +91,15 @@ const homeBtn = document.getElementById('homeBtn');
 async function buscarCoordenadas(city) {
   const url = `${GEOCODING_URL}?name=${encodeURIComponent(city)}&count=1&language=pt&format=json`;
 
-  const response = await fetch(url, { method: 'GET' });
+  let response;
+  try {
+    response = await fetch(url, { method: 'GET' });
+  } catch (erroDeRede) {
+    throw new WeatherAppError('Erro de rede. Verifique sua conexão com a internet e tente novamente.');
+  }
 
   if (!response.ok) {
-    throw new Error('Falha ao consultar o serviço de geocodificação.');
+    throw new WeatherAppError('Falha ao consultar o serviço de geocodificação. Tente novamente mais tarde.');
   }
 
   const data = await response.json();
@@ -58,21 +118,76 @@ async function buscarCoordenadas(city) {
  * @returns {Promise<Object>} Objeto current_weather retornado pela API.
  */
 async function buscarClimaAtual(latitude, longitude) {
-  const url = `${FORECAST_URL}?latitude=${latitude}&longitude=${longitude}&current_weather=true`;
+  const url = `${FORECAST_URL}?latitude=${latitude}&longitude=${longitude}&current_weather=true&timezone=auto`;
 
-  const response = await fetch(url, { method: 'GET' });
+  let response;
+  try {
+    response = await fetch(url, { method: 'GET' });
+  } catch (erroDeRede) {
+    throw new WeatherAppError('Erro de rede. Verifique sua conexão com a internet e tente novamente.');
+  }
 
   if (!response.ok) {
-    throw new Error('Falha ao consultar o serviço de previsão do tempo.');
+    throw new WeatherAppError('Falha ao consultar o serviço de previsão do tempo. Tente novamente mais tarde.');
   }
 
   const data = await response.json();
 
   if (!data.current_weather) {
-    throw new Error('Dados climáticos indisponíveis para esta localização.');
+    throw new WeatherAppError('Dados climáticos indisponíveis para esta localização.');
   }
 
   return data.current_weather;
+}
+
+/**
+ * Retorna a descrição e o ícone correspondentes a um weathercode.
+ * @param {number} code - Código de clima (WMO) retornado pela API.
+ * @param {boolean} isDay - Se a consulta ocorre durante o dia no local.
+ */
+function obterInfoClima(code, isDay) {
+  const info = WEATHER_CODES[code];
+
+  if (!info) {
+    return { description: DESCRICAO_PADRAO, icon: ICONE_PADRAO };
+  }
+
+  return {
+    description: info.description,
+    icon: isDay ? info.iconDay : info.iconNight,
+  };
+}
+
+/**
+ * Formata uma data/hora ISO (hora local da cidade consultada) no
+ * padrão "segunda-feira, 13 de outubro de 2025".
+ * @param {string} isoString - Ex.: "2025-10-13T14:30"
+ */
+function formatarDataHora(isoString) {
+  const data = new Date(isoString);
+
+  const formatado = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(data);
+
+  // Deixa a primeira letra maiúscula, mantendo o restante como o Intl retorna
+  return formatado.charAt(0).toUpperCase() + formatado.slice(1);
+}
+
+/**
+ * Aplica o tema (dia/noite) ao fundo da aplicação com base em is_day.
+ * @param {number} isDay - 1 para dia, 0 para noite (retornado pela API).
+ */
+function aplicarTema(isDay) {
+  document.body.classList.toggle('theme-night', isDay === 0);
+}
+
+/** Restaura o tema padrão (claro) da tela de busca. */
+function restaurarTemaPadrao() {
+  document.body.classList.remove('theme-night');
 }
 
 /** Exibe a tela de busca (inicial). */
@@ -82,9 +197,16 @@ function mostrarTelaBusca() {
 }
 
 /** Exibe a tela de resultado com os dados do clima. */
-function mostrarTelaResultado(nomeLocal, temperatura) {
-  tempValue.textContent = `${Math.round(temperatura)}°`;
+function mostrarTelaResultado(nomeLocal, current) {
+  const { description, icon } = obterInfoClima(current.weathercode, current.is_day === 1);
+
+  tempValue.textContent = `${Math.round(current.temperature)}°`;
+  weatherIcon.className = `wi weather-icon ${icon}`;
   cityName.textContent = nomeLocal;
+  weatherDescription.textContent = description;
+  dateTimeEl.textContent = formatarDataHora(current.time);
+
+  aplicarTema(current.is_day);
 
   searchView.classList.add('hidden');
   resultView.classList.remove('hidden');
@@ -121,6 +243,16 @@ function formatarNomeLocal(local) {
   return partes.join(', ');
 }
 
+/**
+ * Valida, em um nível básico, se o texto informado pode ser um nome
+ * de cidade válido (letras, espaços, acentos e hífen).
+ * @param {string} city
+ */
+function nomeDeCidadeValido(city) {
+  const padrao = /^[\p{L}\s'-]+$/u;
+  return padrao.test(city);
+}
+
 /** Manipula o envio do formulário de busca. */
 async function handleSubmit(event) {
   event.preventDefault();
@@ -129,6 +261,12 @@ async function handleSubmit(event) {
   if (!city) return;
 
   esconderErro();
+
+  if (!nomeDeCidadeValido(city)) {
+    mostrarErro('Nome de cidade inválido. Use apenas letras.');
+    return;
+  }
+
   definirCarregando(true);
 
   try {
@@ -141,10 +279,13 @@ async function handleSubmit(event) {
 
     const clima = await buscarClimaAtual(local.latitude, local.longitude);
 
-    mostrarTelaResultado(formatarNomeLocal(local), clima.temperature);
+    mostrarTelaResultado(formatarNomeLocal(local), clima);
   } catch (erro) {
     console.error(erro);
-    mostrarErro('Não foi possível buscar a previsão. Tente novamente.');
+    const mensagem = erro instanceof WeatherAppError
+      ? erro.message
+      : 'Ocorreu um erro inesperado. Tente novamente.';
+    mostrarErro(mensagem);
   } finally {
     definirCarregando(false);
   }
@@ -154,6 +295,7 @@ async function handleSubmit(event) {
 function handleVoltar() {
   cityInput.value = '';
   esconderErro();
+  restaurarTemaPadrao();
   mostrarTelaBusca();
   cityInput.focus();
 }
