@@ -14,6 +14,22 @@
  *
  * @file api.js
  * @author Thiago José Nascimento Versiani
+ *
+ * ==========================================================
+ * AVISO DE LICENCIAMENTO — API Open-Meteo (ver NOTICE.md e
+ * AUDITORIA_LICENCIAMENTO.md para detalhes completos)
+ * ==========================================================
+ * Os dados retornados pela Open-Meteo Weather Forecast API e pela
+ * Open-Meteo Geocoding API são licenciados sob CC BY 4.0, o que exige
+ * atribuição visível sempre que os dados forem exibidos (ver o rodapé
+ * "Dados meteorológicos por Open-Meteo.com" em index.html).
+ *
+ * O endpoint público usado abaixo (sem chave de API) é liberado pela
+ * Open-Meteo apenas para uso NÃO COMERCIAL, com limite de 10.000
+ * chamadas/dia. Para uso comercial deste projeto, é obrigatório
+ * contratar um plano pago e obter uma chave de API dedicada em
+ * https://open-meteo.com/en/pricing antes de publicar a aplicação.
+ * ==========================================================
  */
 
 // ==========================================================

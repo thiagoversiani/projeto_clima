@@ -1,0 +1,125 @@
+# Auditoria de Licenciamento e Conformidade
+
+**Projeto:** Previsão do Tempo
+**Autor:** Thiago Versiani
+**Data da auditoria:** 2026
+**Escopo:** todo o código-fonte do repositório (`index.html`, `style.css`,
+`api.js`, `tests/`) e todos os recursos de terceiros por ele consumidos
+(fontes, ícones, CDNs e APIs), conforme mapeado no `package.json` e nas
+tags/URLs referenciadas no HTML/JS.
+
+> **Nota sobre o escopo técnico:** o projeto é implementado em JavaScript,
+> HTML e CSS puros. O Node/npm é usado apenas para gerenciar as dependências
+> de **desenvolvimento** (Jest, para os testes automatizados) — não há
+> dependências Java nem bibliotecas de produção instaladas via npm. Esta
+> auditoria reflete a árvore de dependências real do projeto.
+
+## 1. Inventário de dependências e recursos de terceiros
+
+| Componente | Tipo | Licença | Uso no projeto | Uso comercial permitido? |
+|---|---|---|---|---|
+| Quicksand | Fonte (Google Fonts) | SIL OFL 1.1 | Fonte da interface (`index.html`) | Sim, sem restrição |
+| Weather Icons v2.0.12 | Ícones (CSS + fonte) | MIT (CSS) + SIL OFL 1.1 (fonte) | Ícones de clima (`index.html`, via cdnjs) | Sim, sem restrição |
+| Open-Meteo Weather Forecast API | Serviço/API | Dados: CC BY 4.0 | Clima atual e previsão de 5 dias (`api.js`) | **Somente com plano pago** (grátis é só não comercial) |
+| Open-Meteo Geocoding API | Serviço/API | Dados: CC BY 4.0 | Conversão de cidade → coordenadas (`api.js`) | **Somente com plano pago** (grátis é só não comercial) |
+| cdnjs (Cloudflare) | Infraestrutura (CDN) | Termos de serviço, sem licença de software | Hospeda o Weather Icons | Sim |
+| Google Fonts CDN | Infraestrutura (CDN) | Termos de Serviço da API do Google | Hospeda a fonte Quicksand | Sim (ver nota de privacidade) |
+| Jest | Dependência de dev (npm) | MIT | Testes automatizados, não distribuído com o app | Sim, sem restrição |
+| jest-environment-jsdom | Dependência de dev (npm) | MIT | Ambiente DOM simulado para os testes | Sim, sem restrição |
+
+## 2. Avaliação de compatibilidade
+
+Todas as licenças de software envolvidas (MIT e SIL OFL 1.1) são
+**permissivas e mutuamente compatíveis** entre si e com a licença MIT
+escolhida para este projeto. Não há conflito de licenciamento de código
+entre as bibliotecas utilizadas.
+
+O único ponto de atenção real do projeto está fora do software em si: é a
+**licença dos dados** fornecidos pela Open-Meteo.
+
+### 2.1. Achado crítico — uso comercial da API Open-Meteo
+
+- O endpoint público e gratuito da Open-Meteo (usado atualmente em `api.js`,
+  sem chave de API) é licenciado para **uso não comercial**, com limite de
+  10.000 chamadas/dia, 5.000/hora e 600/minuto.
+- Os dados em si são licenciados sob **CC BY 4.0**, que permite uso
+  comercial e redistribuição — **desde que** com a devida atribuição — mas
+  isso é distinto da política de uso do *endpoint gratuito* da API, que é
+  restrita a fins não comerciais pelos Termos de Uso da Open-Meteo.
+- **Conclusão:** se este projeto for publicado como aplicação educacional,
+  portfólio, prova de conceito ou uso pessoal, o endpoint gratuito atual está
+  em conformidade. **Se for usado em contexto comercial** (produto vendido,
+  aplicação monetizada, uso corporativo com volume relevante de chamadas),
+  é **obrigatório contratar um plano pago** e obter uma chave de API
+  dedicada junto à Open-Meteo antes do lançamento — caso contrário, o uso
+  viola os Termos de Uso do serviço.
+
+### 2.2. AGPLv3 do código-servidor da Open-Meteo — não se aplica a este projeto
+
+O código-fonte do *servidor* da Open-Meteo é licenciado sob AGPLv3, cuja
+cláusula de copyleft forte se aplica a quem modifica ou redistribui aquele
+código-servidor. Este projeto **não** copia, modifica nem incorpora o
+código-servidor da Open-Meteo — apenas consome a API pública via HTTP
+(`fetch`), como qualquer outro cliente de API. Por isso, a AGPLv3 **não**
+impõe nenhuma obrigação de licenciamento sobre o código deste repositório.
+
+### 2.3. Atribuição obrigatória (CC BY 4.0)
+
+A licença dos dados exige que, em qualquer lugar onde os dados da Open-Meteo
+sejam exibidos, conste um crédito visível com link para o site. Essa
+exigência **não estava implementada** na versão anterior da aplicação e foi
+corrigida nesta auditoria: foi adicionado um rodapé na tela de resultado
+(`index.html`) com o texto "Dados meteorológicos por Open-Meteo.com",
+linkado para https://open-meteo.com/.
+
+### 2.4. Considerações de privacidade (LGPD) — Google Fonts
+
+O carregamento da fonte Quicksand via `fonts.googleapis.com` /
+`fonts.gstatic.com` envia o endereço IP do visitante aos servidores do
+Google. Isso não é uma questão de licenciamento de software, mas é relevante
+para conformidade com a LGPD caso o projeto seja usado comercialmente no
+Brasil e colete dados de usuários. Não é um bloqueio, apenas uma
+recomendação de transparência (ex.: mencionar em uma eventual política de
+privacidade) ou, alternativamente, hospedar a fonte localmente.
+
+## 3. Alertas adicionados ao código
+
+Para deixar essas obrigações visíveis a quem mantém o projeto, foram
+adicionados:
+
+- Um **comentário de licenciamento** no topo de `api.js`, alertando sobre a
+  exigência de atribuição e a restrição de uso não comercial da API
+  Open-Meteo.
+- Um **comentário no `<head>` de `index.html`**, próximo aos links de CDN
+  (Google Fonts e Weather Icons), referenciando o `NOTICE.md`.
+- Um **rodapé visível na interface** (tela de resultado) com a atribuição
+  exigida pela CC BY 4.0: "Dados meteorológicos por Open-Meteo.com".
+
+## 4. Recomendações de conformidade
+
+1. **Antes de qualquer uso comercial**, contratar um plano pago da
+   Open-Meteo e substituir o endpoint gratuito por um endpoint dedicado com
+   chave de API.
+2. Manter o rodapé de atribuição da Open-Meteo visível em qualquer tela que
+   exiba dados meteorológicos, mesmo em versões futuras do layout.
+3. Manter o `NOTICE.md` atualizado sempre que uma nova biblioteca, fonte,
+   ícone ou API for adicionada ao projeto.
+4. Caso o projeto passe a coletar dados pessoais de usuários (contas,
+   analytics, etc.), avaliar a conformidade com a LGPD de forma mais ampla,
+   incluindo o uso do Google Fonts CDN.
+5. Para ambientes de produção com alta disponibilidade, considerar hospedar
+   os arquivos do Weather Icons localmente em vez de depender do cdnjs
+   público (recomendação operacional, não uma exigência de licença).
+6. Revisar esta auditoria sempre que novas dependências forem adicionadas ao
+   `package.json` ou novos serviços externos forem integrados ao `api.js`.
+
+## 5. Conclusão
+
+Não há conflitos de licenciamento de software entre as bibliotecas e fontes
+utilizadas — todas são permissivas (MIT / SIL OFL 1.1) e compatíveis com a
+licença MIT deste projeto. O único ponto de não conformidade identificado
+era a ausência de atribuição visível à Open-Meteo, já corrigido. O ponto de
+atenção que permanece sob responsabilidade de quem for publicar o projeto é
+contratual, não estritamente de licença de software: **o uso comercial da
+API Open-Meteo requer assinatura paga**, independentemente da abertura da
+licença dos dados (CC BY 4.0).
