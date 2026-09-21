@@ -1,6 +1,6 @@
 # 🌤️ Projeto Clima — Previsão do Tempo
 
-Aplicação web de previsão do tempo desenvolvida com **HTML5, CSS3 e JavaScript**, utilizando as APIs do **Open-Meteo** para consultar informações meteorológicas em tempo real.
+Aplicação web de previsão do tempo desenvolvida com **HTML5, CSS3 e JavaScript**, utilizando as APIs do **Open-Meteo** para consultar informações meteorológicas em tempo real. 
 
 O usuário informa o nome de uma cidade e a aplicação realiza a geocodificação da localização, consulta as condições meteorológicas atuais e apresenta também a previsão para os próximos dias, com uma interface simples, responsiva e intuitiva.
 
